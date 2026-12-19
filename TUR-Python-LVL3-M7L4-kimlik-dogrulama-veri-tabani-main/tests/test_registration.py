@@ -1,7 +1,7 @@
 import pytest
 import sqlite3
 import os
-from registration.registration import create_db, add_user, authenticate_user, display_users
+from registration.registration import create_db, add_user, authenticate_user, display_users, main, user_choice
 
 @pytest.fixture(scope="module")
 def setup_database():
@@ -44,3 +44,26 @@ Var olmayan bir kullanıcıyla doğrulama yapmayı test etme.
 Yanlış şifreyle doğrulama yapmayı test etme.
 Kullanıcı listesinin doğru şekilde görüntülenmesini test etme.
 """
+def test_add_existing_user(setup_database):
+    """Var olan kullanıcı adıyla ekleme False dönmeli."""
+    assert add_user('testuser', 'baska@example.com', 'password123') is False
+
+def test_authenticate_success(setup_database):
+    """Doğru bilgilerle doğrulama."""
+    assert authenticate_user('testuser', 'password123') is True
+
+def test_authenticate_nonexistent_user(setup_database):
+    """Var olmayan kullanıcı ile doğrulama."""
+    assert authenticate_user('yokboylebiri', 'password123') is False
+
+def test_authenticate_wrong_password(setup_database):
+    """Yanlış şifre ile doğrulama."""
+    assert authenticate_user('testuser', 'yanlis') is False
+
+def test_display_users(setup_database, capsys):
+    """Kullanıcı listesinin doğru yazdırılması."""
+    display_users()
+    cikti = capsys.readouterr().out
+    assert "Kullanıcı adı: testuser, E-posta: testuser@example.com" in cikti
+
+
